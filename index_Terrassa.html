@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eleccions Generals Terrassa</title>
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d37;font:15px/1.45 system-ui,sans-serif;background:#faf9f5}header{padding:18px 24px;border-bottom:1px solid #ccc9bc;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font:600 clamp(21px,3vw,34px)/1.1 Georgia,serif;margin:0}header span{font-size:14px}main{display:grid;grid-template-columns:290px minmax(0,1fr);height:calc(100dvh - 76px);min-height:520px}aside{padding:21px;background:white;overflow:auto}#map{min-height:420px}label,select{display:block;width:100%}label{margin-bottom:15px;font-weight:600}select,input{font:inherit;margin-top:5px;max-width:100%}select{padding:8px;border:1px solid #acb7ba;border-radius:4px;background:white;color:inherit}summary{cursor:pointer}details{margin-top:24px}details label{font-size:13px;margin-top:10px}#legend{margin-top:16px;border-top:1px solid #ddd;padding-top:12px}#legend div{display:flex;align-items:center;gap:8px;font-size:13px}i{width:18px;height:12px;display:inline-block}p{font-size:13px}#status{color:#48595d}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:3px;text-align:right;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}.pop{max-height:47vh;overflow:auto;font-family:system-ui,sans-serif}.pop h3{margin:4px 0}.pop p{margin:7px 0}.mapboxgl-popup-content{padding:12px 16px}.mapboxgl-popup-close-button{font-size:18px}
+@media(max-width:720px){header{padding:12px}main{display:flex;flex-direction:column;height:auto}aside{padding:12px}#map{height:65dvh}#options{display:flex;flex-wrap:wrap;gap:8px}#options label{width:auto;flex:1;min-width:120px}#legend div{display:inline-flex;margin-right:8px}}
+/* Controls float above a single full-size map. */
+html,body,main,#map{height:100%;height:100dvh;width:100%;min-height:0}
+body{overflow:hidden;background:#e8ebe4;font-family:"Atkinson Hyperlegible Next","Segoe UI",sans-serif}
+main{position:fixed;inset:0;display:block}
+#map{position:absolute;inset:0}
+header,aside,#key{position:absolute;z-index:2;background:#fffffff5;border:1px solid #d6ddd7;border-radius:12px;box-shadow:0 3px 20px #1935331c}
+header{top:14px;left:14px;display:block;padding:9px 16px;pointer-events:none}
+header h1{font:600 clamp(17px,2.1vw,25px)/1.13 Georgia,serif}
+header span{font-size:12px;color:#49635b}
+aside{left:14px;top:88px;padding:0;width:max-content;max-width:calc(100vw - 76px);max-height:calc(100dvh - 180px);overflow:auto}
+#filters,#key,#files{margin:0}
+#filters>summary,#key>summary{padding:9px 13px;font-size:14px;font-weight:650;color:#214c43}
+#panel{width:242px;max-width:100%;padding:0 13px 10px}
+#options,#fields{display:block}
+#options label{display:block;width:100%;min-width:0;margin:5px 0 7px;font-size:12px;color:#4b625b}
+select{padding:5px;margin-top:1px;color:#193b33;font-size:14px;border-color:#cdd8d3}
+#status{font-size:12px;margin:6px 0}
+#files summary{font-size:12px}
+#key{bottom:33px;right:12px;max-width:min(370px,85vw)}
+#legend{margin:0;padding:0 13px 10px;border:0}
+#legend strong{display:block;font-size:13px;margin:0 0 4px}
+#legend div{display:inline-flex;margin:2px 6px 2px 0;font-size:11px;gap:4px}
+#legend i{width:10px;height:10px;border-radius:2px}
+@media(max-width:720px){header{top:9px;left:9px}aside{top:70px;left:9px;max-height:calc(100dvh - 155px)}#key{bottom:28px;right:9px}}
+header{background:#143c3a;color:white;border:0;border-radius:8px;display:flex;align-items:center;gap:12px;padding:8px 13px}
+header h1{font:650 17px/1.2 "Segoe UI",sans-serif}header span{color:#d9ebe5;white-space:nowrap;font-size:12px}
+aside{top:62px;border-radius:8px}#panel{width:auto}#options,#fields{display:flex;align-items:end;gap:8px}
+#options label{width:auto;margin:0 0 4px}#options select{max-width:180px;padding:5px 7px}
+#status{max-width:520px}#files:not([open]){display:inline-block}#key:has(#legend:empty),#options:has(#view:empty){display:none}
+#legend div{white-space:nowrap}#key{max-width:300px}#legend{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#legend strong{grid-column:1/-1}
+@media(max-width:720px){header{display:block;max-width:80vw}header h1{font-size:16px}aside{top:64px}#panel{width:min(270px,75vw)}#options,#fields{display:grid;align-items:start;gap:3px}#options select{max-width:100%}#key{max-width:80vw}}
+/* Compact panels leave the centre of the map open. */
+header,aside,#key{border-radius:5px;border:1px solid #d5dadf;background:white;color:#1b303a;box-shadow:0 2px 10px #23333d18}
+header{display:block;top:14px;left:14px;padding:10px 14px;width:272px}header h1{font:700 22px/1.1 Georgia,serif}header span{color:#51616b}
+aside{top:14px;left:auto;right:14px;width:255px;max-height:calc(100dvh - 110px)}#panel{width:auto}#options,#fields{display:block}#options label,#options select{width:100%;max-width:none}#options label{margin-bottom:7px}
+#key{left:14px;top:105px;right:auto;bottom:auto;width:272px}#legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+#mapError{position:absolute;z-index:3;left:50%;bottom:32px;transform:translateX(-50%);background:#fff5da;padding:6px 12px;margin:0;max-width:85vw}
+@media(max-width:720px){header{left:8px;top:8px;width:auto;padding:7px 10px}header h1{font-size:17px}aside{right:8px;top:70px;width:max-content;max-height:calc(100dvh - 165px)}#panel{width:min(244px,78vw)}#key{top:auto;bottom:40px;left:8px;width:auto}#legend{max-height:32dvh;overflow:auto}#mapError{bottom:80px}}
+#legend small,#legend .ramp,#legend .ends{grid-column:1/-1}
+#legend small{color:#4d5c61;font-size:12px}
+#legend .ramp{height:9px;border-radius:3px;margin:5px 0 0}
+#legend .ends{display:flex;justify-content:space-between;margin:0}
+#legend .swatch{width:26px}.sc-tip,.sc-tip *{pointer-events:none}
+.sc-tip .mapboxgl-popup-content{min-width:145px;border-radius:5px;padding:8px 11px}
+.sc-tip strong,.sc-tip small{display:block}.sc-tip small{color:#51616b;font-size:11px}
+.results-card{width:min(310px,72vw);margin-top:7px}.results-card .card-title{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;background:#354747;color:white;font-size:12px}.results-card table{width:100%;font-variant-numeric:tabular-nums}.results-card td,.results-card th{padding:3px 4px;white-space:nowrap}.results-card td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.results-card .track{display:block;width:45px;height:7px;background:#e8ebea}.track span{display:block;height:100%}.pop details{margin:8px 0 0}.mapboxgl-popup-content{max-width:92vw}
+#map .mapboxgl-popup:has(.section-sheet) {
+  top: auto !important;
+  right: auto !important;
+  bottom: 10px;
+  left: 12px;
+  transform: none !important;
+}
+#map .mapboxgl-popup:has(.section-sheet) .mapboxgl-popup-tip {
+  display: none;
+}
+.section-sheet{width:min(330px,74vw);max-height:68dvh;overflow:auto;color:#161616;font:15px/1.25 Georgia,serif}.section-sheet .results-card{width:100%;margin:0}.section-sheet .card-title{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:8px 10px;border-radius:4px 4px 0 0;font:600 14px/1.25 Georgia,serif}.card-title span{text-align:right;font-size:12px}.section-sheet table{font:14px/1.2 Georgia,serif;font-variant-numeric:tabular-nums}.section-sheet td,.section-sheet th{padding:5px 6px;border-bottom:1px solid #ddd}.section-sheet th{background:#f1f1f1}.section-sheet th:nth-child(2),.section-sheet td:nth-child(2){text-align:center}.section-sheet .selected-metric,.section-sheet details{margin:8px 0 2px;font:12px/1.4 system-ui,sans-serif}.selected-metric small{display:none}.selected-metric strong{display:inline;margin-right:5px}.sc-tip .section-sheet{overflow:hidden}.mapboxgl-popup-close-button{background:white;border-radius:50%;right:-5px;top:-6px}
+#flow-card{position:absolute;z-index:3;right:52px;bottom:40px;width:min(350px,calc(100vw - 72px));max-height:calc(100dvh - 100px);overflow:auto;background:white;border:1px solid #d5dadf;border-radius:6px;box-shadow:0 3px 14px #0002;color:#23343a;font:13px/1.35 "Segoe UI",sans-serif}
+#flow-card[hidden]{display:none}#flow-card header{all:unset;display:block;padding:9px 13px;border-top:5px solid var(--flow-color);background:#f5f6f7}
+#flow-card h3{margin:2px 0;font:700 19px/1.2 Georgia,serif}#flow-card p{margin:5px 0}#flow-card .flow-body{padding:7px 13px 10px}#flow-card table{width:100%;font-variant-numeric:tabular-nums}#flow-card td,#flow-card th{padding:3px 1px}#flow-card tr.chosen{background:#edf1f3;font-weight:700}#flow-card details{margin:7px 0 0}#flow-card summary{font-weight:650}#flow-card button{float:right;border:0;background:white;cursor:pointer;font-size:17px}
+@media(min-width:721px){#flow-card{max-height:min(56dvh,520px)}}
+@media(max-width:720px){#flow-card{right:8px;bottom:32px;max-height:48dvh}main:has(#flow-card:not([hidden])) .mapboxgl-popup:has(.section-sheet){display:none}}
+</style>
+<header><h1>Eleccions Generals Terrassa</h1><span>Generals · 2023 i 2026</span></header>
+<main><aside><details id="filters" open><summary>Filtres del mapa</summary><div id="panel"><div id="options"><label>Vista<select id="view"></select></label><div id="fields"></div></div>
+<p id="status" role="status">Carregant les dades…</p>
+<details id="files"><summary>Fitxers locals</summary>
+<label>Seccions censals (.geojson)<input id="geoFile" type="file" accept=".geojson,.json"></label>
+<label>Dades electorals (dades_bcn.csv)<input id="dataFile" type="file" accept=".csv,text/csv"></label></details>
+</div></details></aside><details id="key" open><summary>Llegenda</summary><div id="legend"></div></details><div id="map" aria-label="Mapa electoral interactiu de Barcelona"></div><p id="mapError" role="alert" hidden></p><section id="flow-card" hidden aria-label="Transferències estimades per secció"></section></main>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js"></script>
+<script>
+"use strict";
+const CONFIG = {
+  token: "pk.eyJ1IjoicGF1YmVsbG9wZXJleiIsImEiOiJjbHdtNjhmcXMwY2d6MmlyejNycXRwZzVsIn0.2Wly8_VtO0BfDMgmfYfxNw",  // Enganxa aquí el teu token públic de Mapbox (pk.…)
+  geometry: "geojson", // "tileset" per utilitzar una capa publicada a Mapbox
+  tileset: "paubelloperez.mfxuq4td2st0",
+  sourceLayer: "qog00nwv7hvkrn4fx3p0",
+  geojson: "Terrassa_seccions.geojson",
+  dades: "dades_terrassa.csv"
+};
+if(matchMedia("(max-width:720px)").matches){document.getElementById("filters").open=false;document.getElementById("key").open=false;}
+const $=s=>document.getElementById(s), status=t=>$("status").textContent=t;
+const alias={front_ampli:"Front Ampli",sumar:"Sumar",cup:"CUP",pdecat:"PDeCat",recortes_cero:"Recortes Cero",psc:"PSC",erc:"ERC",pp:"PP",vox:"Vox",jxcat:"Junts",jxcat_junts:"Junts",sumar_ecp:"Sumar-ECP",comuns_front_ampli:"Front Ampli",abstencio:"Abstenció",net_entries:"Entrades netes",net_exits:"Sortides netes",cup_pr:"CUP-PR",blanc:"Blanc",nul:"Nul"};
+const slug=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const nice=x=>alias[slug(x)]||x.toUpperCase().replaceAll("_"," ");
+const fmt=(x,n=1)=>Number.isFinite(x)?x.toLocaleString("ca-ES",{minimumFractionDigits:n,maximumFractionDigits:n}):"—";
+const ratio=(x,y)=>Number.isFinite(x)&&y>0?100*x/y:null;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=new Map(),orig=[],dest=[],parties=[],hasObs=false,ready=false,vector=false,popup=null,sourceReady=false;
+const views={winner:"Partit guanyador",flux:"Transferències estimades",res:"Resultats electorals",part:"Participació"};
+function options(el,items,v){el.replaceChildren(...items.map(([k,t])=>new Option(t,k)));if(items.some(i=>i[0]===v))el.value=v;}
+function control(id,title,items,preferred){const l=document.createElement("label");l.textContent=title;const s=document.createElement("select");s.id=id;l.append(s);$("fields").append(l);options(s,items,preferred);s.onchange=()=>{if(id==="year"&&$("view").value==="res")fields();paint();};}
+function fields(){
+ const prev={};for(const s of $("fields").querySelectorAll("select"))prev[s.id]=s.value;
+ $("fields").replaceChildren();const v=$("view").value;
+ if(v==="flux"){control("a","Vot el 2023",orig.map(x=>[x,nice(x)]),prev.a||"psc");control("b","Vot el 2026",dest.map(x=>[x,nice(x)]),prev.b||"erc");control("measure","Mesura",[["por","% sobre l’origen"],["pde","% sobre el destí"],["vots","Vots estimats"]],prev.measure);}
+ else{control("year","Elecció",[["26","2026"],["23","2023"],...(v==="winner"?[]:[["diff","Canvi 2026 − 2023"]])],prev.year||"26");if(v==="res"){const year=$("year").value,ps=parties.filter(x=>year==="diff"?x.y23&&x.y26:x["y"+year]);control("party","Candidatura",ps.map(x=>[x.key,x.key]),prev.party||"PSC");}}
+}
+function install(items,obs){if(!items.length)throw Error("No s’han trobat seccions.");let keys=Object.keys(items[0].f).filter(k=>/_a_.*_vots$/.test(k));if(!keys.length)throw Error("Falten les columnes de transferències *_a_*_vots.");
+ const pairs=keys.map(k=>[k,...k.slice(0,-5).split("_a_")]);const next=new Map();
+ for(const r of items){if(!r.id||next.has(r.id))throw Error("Identificador de secció buit o duplicat.");r.os={};r.ds={};for(const [k,a,b] of pairs){const w=r.f[k];if(typeof w==="number"){r.os[a]=(r.os[a]||0)+w;r.ds[b]=(r.ds[b]||0)+w;}}next.set(r.id,r);}
+ rows=next;orig=[...new Set(pairs.map(p=>p[1]))];dest=[...new Set(pairs.map(p=>p[2]))];hasObs=obs;
+ if(obs){const r=items[0];parties=[...new Set([...Object.keys(r.p23),...Object.keys(r.p26)])].map(key=>({key,y23:key in r.p23,y26:key in r.p26}));}
+ const old=$("view").value;options($("view"),Object.entries(views).filter(([k])=>obs||k==="flux"),old);fields();paint();}
+function parseData(text){
+ // The R export contains comma-separated numbers and unquoted, validated column names.
+ const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ const headers=lines.shift().split(","), id=headers.indexOf("seccio");
+ const obs=["cens23","cens26","emesos23","emesos26","valids23","valids26"];
+ if(id<0||!obs.every(k=>headers.includes(k))||new Set(headers).size!==headers.length)throw Error("Capçalera incorrecta. Genera el CSV amb prepara_dades.R.");
+ const cs=headers.map((k,i)=>({k,i})), flows=cs.filter(c=>/_a_.*_vots$/.test(c.k));
+ const p23=cs.filter(c=>c.k.startsWith("v23_")),p26=cs.filter(c=>c.k.startsWith("v26_"));
+ if(!p23.length||!p26.length||!flows.length)throw Error("Falten columnes de resultats o transferències.");
+ const seen=new Set();
+ return lines.filter(Boolean).map((line,i)=>{
+   const cells=line.split(","),key=cells[id];if(cells.length!==headers.length||!/^\d{2}-\d{3}$/.test(key)||seen.has(key))throw Error("Fila incorrecta o secció duplicada: "+(i+2));
+   seen.add(key);
+   const nums=cells.map((v,j)=>{if(j===id)return null;const n=Number(v);if(!v.trim()||!Number.isFinite(n)||n<0)throw Error("Dada numèrica invàlida: "+key+" / "+headers[j]);return n;});
+   const parties=cols=>Object.fromEntries(cols.map(c=>[nice(c.k.slice(4)),nums[c.i]]));
+   return {id:key,o:Object.fromEntries(obs.map(k=>[k,nums[headers.indexOf(k)]])),p23:parties(p23),p26:parties(p26),f:Object.fromEntries(flows.map(c=>[c.k,nums[c.i]]))};
+ });
+}
+function sectionKey(p){const k=p.seccio;if(typeof k==="string"&&/^\d{2}-\d{3}$/.test(k))return k;
+ const s=String(p.MUNDISSEC??"").slice(-5);return /^\d{5}$/.test(s)?s.slice(0,2)+"-"+s.slice(2):null;}
+// Keep the last five digits even when the municipal prefix loses its leading zero.
+const municipalCode=["to-string",["get","MUNDISSEC"]];
+const districtSection=["slice",municipalCode,["max",0,["-",["length",municipalCode],5]]];
+const sectionExpr=["case",["==",["length",["to-string",["get","seccio"]]],6],
+  ["to-string",["get","seccio"]],
+  ["concat",["slice",districtSection,0,2],"-",["slice",districtSection,2,5]]];
+let localIDs=null;
+function checkJoin(ids,keys){if(ids&&(ids.size!==keys.size||[...keys].some(k=>!ids.has(k))))throw Error("Les seccions del GeoJSON i del CSV no coincideixen.");}
+function loadCSV(text){const items=parseData(text);checkJoin(localIDs,new Set(items.map(r=>r.id)));install(items,true);}
+function calc(r){const v=$("view").value;if(v==="flux"){const a=$("a").value,b=$("b").value,w=r.f[a+"_a_"+b+"_vots"];return {vots:w,por:ratio(w,r.os[a]),pde:ratio(w,r.ds[b])}[$("measure").value];}
+ const val=y=>v==="part"?ratio(r.o["emesos"+y],r.o["cens"+y]):ratio(r["p"+y][$("party").value],r.o["valids"+y]);const y=$("year").value;if(y!=="diff")return val(y);const x=val("23"),z=val("26");return x==null||z==null?null:z-x;}
+const partyColours = {Sumar:"#b84789",CUP:"#ac9600",PDeCat:"#6f7691",PSC:"#e64d58",ERC:"#eeab12",PP:"#3578bc",Vox:"#65a944",Junts:"#12a59e","Sumar-ECP":"#b84789","Front Ampli":"#9156ad","CUP-PR":"#ac9600",SALF:"#8165a7",ALHORA:"#00816f",FO:"#9d5637",PCTC:"#a73c36",D21:"#537c85",Blanc:"#6e8994",Nul:"#72645b","Abstenció":"#58677b","Sortides netes":"#76649d",Empat:"#515e66"};
+function winner(r,year){
+ const counts=Object.entries(r["p"+year]);
+ const max=Math.max(...counts.map(([,n])=>n));
+ if(!(max>0))return null;
+ const tied=counts.filter(([,n])=>n===max);
+ return tied.length===1?tied[0][0]:"Empat";
+}
+const noData="#b9bec2", pale="#fbf8f4";
+const colourOf=key=>partyColours[key]||"#756677";
+function tint(hex,t) {
+ const channels=[1,3,5].map(i=>{
+   const from=parseInt(pale.slice(i,i+2),16),to=parseInt(hex.slice(i,i+2),16);
+   return Math.round(from+(to-from)*t).toString(16).padStart(2,"0");
+ });
+ return "#"+channels.join("");
+}
+function domain(values){
+ let lo=Infinity,hi=-Infinity;
+ for(const x of values)if(Number.isFinite(x)){lo=Math.min(lo,x);hi=Math.max(hi,x);}
+ return lo<=hi?[lo,hi]:null;
+}
+function strength(x,[lo,hi]){return hi===lo?0.68:0.22+0.78*(x-lo)/(hi-lo);}
+function winShare(r,y){return ratio(Math.max(...Object.values(r["p"+y])),r.o["valids"+y]);}
+function setColours(items){
+ if(!sourceReady)return;
+ const groups=new Map();
+ for(const [id,colour] of items){
+   if(!groups.has(colour))groups.set(colour,[]);
+   groups.get(colour).push(id);
+ }
+ const expr=["match",sectionExpr];
+ for(const [colour,ids] of groups)expr.push(ids,colour);
+ map.setPaintProperty("sc-fill","fill-color",groups.size?[...expr,noData]:noData);
+}
+const chip=(color,label)=>'<div><i style="background:'+color+'"></i>'+esc(label)+'</div>';
+function extentLabel(x){
+ return x.toLocaleString("ca-ES",{maximumSignificantDigits:5});
+}
+function paintWinners(){
+ const y=$("year").value, wins=[],counts=new Map();
+ for(const [id,r] of rows){
+   const key=winner(r,y), share=winShare(r,y);
+   if(!key||!Number.isFinite(share))continue;
+   wins.push({id,key,share});
+   counts.set(key,(counts.get(key)||0)+1);
+ }
+ const range=domain(wins.filter(w=>w.key!=="Empat").map(w=>w.share));
+ setColours(wins.map(w=>[w.id,w.key==="Empat"?colourOf("Empat"):tint(colourOf(w.key),strength(w.share,range))]));
+ const keys=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a));
+ let html="<strong>Partit guanyador · 20"+y+"</strong>";
+ for(const key of keys){
+   if(key==="Empat"){html+=chip(colourOf(key),"Empat");continue;}
+   const hue=colourOf(key);
+   const from=tint(hue,strength(range[0],range)),to=tint(hue,strength(range[1],range));
+   html+='<div><i class="swatch" style="background:linear-gradient(90deg,'+from+','+to+')"></i>'+esc(key)+'</div>';
+ }
+ if(range)html+='<small>Intensitat segons el % de vot vàlid del guanyador · '+extentLabel(range[0])+'–'+extentLabel(range[1])+' %</small>';
+ $("legend").innerHTML=html+(wins.length<rows.size?chip(noData,"Sense base o dades"):"");
+}
+function paint(){
+ if(!rows.size)return;
+ clearSelection();
+ if(sourceReady)status(rows.size.toLocaleString("ca-ES")+" seccions · Passa-hi el cursor o toca’n una per veure el detall.");
+ const view=$("view").value;
+ if(view==="winner"){paintWinners();return;}
+ const flux=view==="flux",diff=!flux&&$("year").value==="diff";
+ const measure=flux?$("measure").value:"";
+ const title=flux?nice($("a").value)+" → "+nice($("b").value):view==="res"?$("party").value:"Participació";
+ const unit=diff?" pp":measure==="vots"?" vots":" %";
+ const label=flux?({por:"% sobre el vot d’origen",pde:"% sobre el vot de destí",vots:"Vots estimats"})[measure]:diff?"Canvi 2026 − 2023":view==="res"?"% de vot vàlid":"% del cens";
+ const data=[...rows].map(([id,r])=>[id,calc(r)]).filter(([,n])=>Number.isFinite(n));
+ const range=domain(data.map(([,n])=>n));
+ let html='<strong>'+esc(title)+'</strong><small>'+esc(label)+'</small>';
+ if(range){
+   const [lo,hi]=range;
+   const hue=flux?colourOf(nice($("b").value)):view==="res"?colourOf($("party").value):"#1b7774";
+   const maxAbs=Math.max(Math.abs(lo),Math.abs(hi));
+   const colour=x=>diff?tint(x<0?"#ae4f2c":"#147875",maxAbs?Math.abs(x)/maxAbs:0):tint(hue,strength(x,range));
+   setColours(data.map(([id,n])=>[id,colour(n)]));
+   const mid=diff&&lo<0&&hi>0?","+pale+" "+(-lo/(hi-lo)*100)+"%":"";
+   html+='<div class="ramp" style="background:linear-gradient(90deg,'+colour(lo)+mid+','+colour(hi)+')"></div>';
+   html+='<div class="ends"><span>'+extentLabel(lo)+unit+'</span>'+(lo!==hi?'<span>'+extentLabel(hi)+unit+'</span>':'')+'</div>';
+ }else setColours([]);
+ if(data.length<rows.size)html+=chip(noData,"Sense base o dades");
+ $("legend").innerHTML=html;
+}
+function detail(r){let s="<h3>Secció "+esc(r.id)+"</h3>";if($("view").value==="flux"){const a=$("a").value,b=$("b").value,w=r.f[a+"_a_"+b+"_vots"];s+="<p>"+esc(nice(a))+" → "+esc(nice(b))+"<br><b>"+fmt(w)+" vots estimats</b><br>"+fmt(ratio(w,r.os[a]))+" % de l’origen (base "+fmt(r.os[a],0)+")<br>"+fmt(ratio(w,r.ds[b]))+" % del destí (base "+fmt(r.ds[b],0)+")</p>";}
+ if($("view").value==="winner"){const y=$("year").value; s+="<p>Partit guanyador · 20"+y+"<br><b>"+esc(winner(r,y)||"Sense dades")+"</b></p>";}
+ if(r.o){const cell=(k,y)=>k in r["p"+y]?fmt(r["p"+y][k],0)+" · "+fmt(ratio(r["p"+y][k],r.o["valids"+y]))+" %":"—";s+="<b>Resultats observats</b><table><tr><th>Vots · % vàlids</th><th>2023</th><th>2026</th></tr>"+[...parties].sort((a,b)=>(r.p26[b.key]||0)-(r.p26[a.key]||0)).map(p=>"<tr><td>"+esc(p.key)+"</td><td>"+cell(p.key,"23")+"</td><td>"+cell(p.key,"26")+"</td></tr>").join("")+"<tr><th>Participació</th><td>"+fmt(ratio(r.o.emesos23,r.o.cens23))+" %</td><td>"+fmt(ratio(r.o.emesos26,r.o.cens26))+" %</td></tr></table>";}return '<div class="pop">'+s+"</div>";}
+const cameraPadding=()=>innerWidth>900?{top:55,left:190,right:225,bottom:55}:{top:80,left:24,right:24,bottom:66};
+if (!CONFIG.token.trim().startsWith("pk.")) {
+  const hint = "Obre l’HTML amb VS Code i enganxa el token públic de Mapbox (pk.…) a CONFIG.token.";
+  status(hint);
+  $("mapError").textContent=hint;
+  $("mapError").hidden=false;
+  throw new Error(hint);
+}
+mapboxgl.accessToken=CONFIG.token.trim();
+const map=new mapboxgl.Map({container:"map",bounds:[[2,41.5632],[2.236,41.5632]],fitBoundsOptions:{padding:cameraPadding()},style:"mapbox://styles/paubelloperez/cmx4lxb88003g01qxdvst8d89/draft",projection:"mercator"});
+function frameBounds(bounds){if(Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)&&bounds[0]<bounds[2]&&bounds[1]<bounds[3])map.fitBounds([[bounds[0],bounds[1]],[bounds[2],bounds[3]]],{padding:cameraPadding(),duration:0});}
+function geoBounds(g){const box=[Infinity,Infinity,-Infinity,-Infinity];function visit(x){if(typeof x[0]==="number"){box[0]=Math.min(box[0],x[0]);box[1]=Math.min(box[1],x[1]);box[2]=Math.max(box[2],x[0]);box[3]=Math.max(box[3],x[1]);}else x.forEach(visit);}g.features.forEach(f=>{if(f.geometry)visit(f.geometry.coordinates);});return box;}
+map.addControl(new mapboxgl.NavigationControl({showCompass:false}),"bottom-right");
+map.addControl(new mapboxgl.ScaleControl({unit:"metric"}),"bottom-left");
+function layer(g){clearSelection();sourceReady=false;if(map.getSource("sc")){map.removeLayer("sc-outline");map.removeLayer("sc-line");map.removeLayer("sc-fill");map.removeSource("sc");}
+ vector=!g;
+ const source=vector?{type:"vector",url:"mapbox://"+CONFIG.tileset}:{type:"geojson",data:g};
+ map.addSource("sc",source);
+ const src=vector?{source:"sc","source-layer":CONFIG.sourceLayer}:{source:"sc"};
+ // Draw votes over the land, with streets and place labels above them.
+ const baseLayers=map.getStyle().layers;
+ const before=baseLayers.find(l=>l.type==="symbol")?.id;
+ map.addLayer({id:"sc-fill",type:"fill",...src,paint:{"fill-color":"#bcbec0","fill-opacity":0.85}},before);
+ map.addLayer({id:"sc-line",type:"line",...src,paint:{"line-width":["interpolate",["linear"],["zoom"],9,0.55,14,1.15],"line-color":"#fdfcf9","line-opacity":0.98}},before);
+ map.addLayer({id:"sc-outline",type:"line",...src,filter:["==",sectionExpr,""],layout:{"line-join":"round"},paint:{"line-color":"#223642","line-width":3}},before);
+ sourceReady=true;paint();}
+function geo(g,fit=true){if(g.type!=="FeatureCollection"||!g.features?.length)throw Error("Cal un GeoJSON de seccions.");
+ const ids=new Set(g.features.map(f=>sectionKey(f.properties||{})));if(ids.has(null)||ids.size!==g.features.length)throw Error("Revisa seccio o MUNDISSEC: codi absent o duplicat.");
+ if(rows.size)checkJoin(ids,new Set(rows.keys()));localIDs=ids;layer(g);if(fit)frameBounds(geoBounds(g));}
+$("view").onchange=()=>{fields();paint();};
+let activeId=null,pinned=false;
+function clearSelection(){
+ $("flow-card").hidden=true;
+ if(popup){const old=popup;popup=null;old.remove();}
+ if(activeId&&map.getLayer("sc-outline"))map.setFilter("sc-outline",["==",sectionExpr,""]);
+ activeId=null;pinned=false;map.getCanvas().style.cursor="";
+}
+function resultCard(r){
+ const year=$("year")?.value==="23"?"23":"26";
+ const total=r.o["valids"+year],turnout=ratio(r.o["emesos"+year],r.o["cens"+year]);
+ const [district,section]=r.id.split("-").map(Number);
+ const key=winner(r,year),bg=key?colourOf(key):"#616a70";
+ const light=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+ const ink=0.2126*light[0]+0.7152*light[1]+0.0722*light[2]>0.179?"#101010":"#fff";
+ const order=["PSC","Junts","ERC","Vox","PP","Front Ampli","Sumar","CUP","SALF","ALHORA","FO","PCTC","D21"];
+ const votesByParty=r["p"+year];
+ const keys=[...new Set([...order,...Object.keys(votesByParty)])].filter(k=>k in votesByParty);
+ const body=keys.map(party=>{
+   const votes=votesByParty[party];
+   return '<tr><td><i style="background:'+colourOf(party)+'"></i>'+esc(party)+'</td><td><b>'+fmt(ratio(votes,total),2)+' %</b></td><td>'+fmt(votes,0)+'</td></tr>';
+ }).join("");
+ return '<section class="results-card"><div class="card-title" style="background:'+bg+';color:'+ink+'"><b>Districte: '+district+'</b><span>Generals 20'+year+'</span><b>Secció censal: '+section+'</b><b>Participació: '+fmt(turnout,2)+' %</b></div><table><thead><tr><th>Partit</th><th>Percentatge</th><th>Vots</th></tr></thead><tbody>'+body+'</tbody></table></section>';
+
+}
+function brief(r){
+ const v=$("view").value;
+ let label,value;
+ if(v==="winner"){
+   const y=$("year").value,party=winner(r,y);
+   label=(party||"Sense dades")+" · 20"+y;value=party?fmt(winShare(r,y))+" % de vot vàlid":"—";
+ }else if(v==="flux"){
+   label=nice($("a").value)+" → "+nice($("b").value);
+   const m=$("measure").value;
+   value=fmt(calc(r))+(m==="vots"?" vots estimats":m==="por"?" % de l’origen":" % del destí");
+ }else{
+   const y=$("year").value;label=(v==="res"?$("party").value:"Participació")+" · "+(y==="diff"?"2026 − 2023":"20"+y);
+   value=fmt(calc(r))+(y==="diff"?" pp":" %");
+ }
+ return '<small>Secció '+esc(r.id)+'</small><strong>'+esc(label)+'</strong>'+esc(value);
+}
+function renderFlowCard(r,pin){
+ const panel=$("flow-card");
+ if($("view").value!=="flux"){panel.hidden=true;return;}
+ const a=$("a").value,b=$("b").value,w=r.f[a+"_a_"+b+"_vots"];
+ const pct=(n,total)=>{const p=ratio(n,total);return Number.isFinite(p)?fmt(p,1)+" %":"—";};
+ function ranking(incoming){
+   const keys=incoming?orig:dest, base=incoming?r.ds[b]:r.os[a],chosen=incoming?a:b;
+   const flows=keys.map(k=>[k,r.f[(incoming?k:a)+"_a_"+(incoming?b:k)+"_vots"]])
+     .filter(([,n])=>Number.isFinite(n)).sort((x,y)=>y[1]-x[1]);
+   const shown=flows.filter(([k,n],i)=>k===chosen||(i<4&&n>0));
+   return '<table><thead><tr><th>'+(incoming?'Origen 2023':'Destí 2026')+'</th><th>Vots est.</th><th>%</th></tr></thead><tbody>'+
+    shown.map(([k,n])=>'<tr class="'+(k===chosen?'chosen':'')+'"><td>'+esc(nice(k))+'</td><td>'+fmt(n,1)+'</td><td>'+pct(n,base)+'</td></tr>').join('')+'</tbody></table>';
+ }
+ const incoming=$("measure").value==="pde";
+ const heading=incoming?'Procedència del vot a '+nice(b):'Destinacions del vot de '+nice(a);
+ panel.style.setProperty("--flow-color",colourOf(nice(b)));
+ panel.innerHTML='<header>'+(pin?'<button type="button" aria-label="Tanca la fitxa">×</button>':'')+'Secció '+esc(r.id)+' · Inferència ecològica<h3>'+esc(nice(a))+' → '+esc(nice(b))+'</h3>2023 → 2026</header><div class="flow-body"><strong>'+fmt(w,1)+' vots estimats</strong><p>'+pct(w,r.os[a])+' del vot de '+esc(nice(a))+' el 2023<br>'+pct(w,r.ds[b])+' del vot de '+esc(nice(b))+' el 2026</p><b>'+esc(heading)+'</b>'+ranking(incoming)+'<small>Principals fluxos i transferència seleccionada.</small>'+(pin?'<details><summary>'+esc(incoming?'Destinacions del vot de '+nice(a):'Procedència del vot a '+nice(b))+'</summary>'+ranking(!incoming)+'</details>':'')+'</div>';
+ panel.hidden=false;if(pin)panel.querySelector("button").onclick=clearSelection;
+}
+function showSection(e,pin){
+ const id=sectionKey(e.features[0].properties),r=rows.get(id);
+ if(!r||(!pin&&pinned))return;
+ if(!pin&&id===activeId&&popup){popup.setLngLat(e.lngLat);return;}
+ clearSelection();activeId=id;pinned=pin;renderFlowCard(r,pin);
+ map.setFilter("sc-outline",["==",sectionExpr,id]);map.getCanvas().style.cursor="pointer";
+ const next=new mapboxgl.Popup({className:pin?"":"sc-tip",closeButton:pin,closeOnClick:false,focusAfterOpen:false,offset:12,maxWidth:pin?"390px":"350px"})
+   .setLngLat(e.lngLat).setHTML('<div class="section-sheet">'+resultCard(r)+($("view").value!=="winner"?'<div class="selected-metric">'+brief(r)+'</div>':'')+(pin?'<details><summary>Comparativa completa 2023 i 2026</summary>'+detail(r)+'</details>':'')+'</div>').addTo(map);
+ popup=next;next.on("close",()=>{if(popup===next){popup=null;clearSelection();}});
+}
+map.on("mousemove","sc-fill",e=>showSection(e,false));
+map.on("mouseleave","sc-fill",()=>{if(!pinned)clearSelection();});
+map.on("click","sc-fill",e=>showSection(e,true));
+map.on("click",e=>{if(pinned&&!map.queryRenderedFeatures(e.point,{layers:["sc-fill"]}).length)clearSelection();});
+map.on("movestart",()=>{if(!pinned)clearSelection();});
+map.on("error",e=>{
+ const message=$("mapError");message.hidden=false;
+ message.textContent=e.sourceId==="sc"?"No s’han pogut carregar les seccions. Revisa la font cartogràfica.":"No s’ha pogut carregar una part del mapa base. Comprova la connexió i recarrega la pàgina.";
+});
+function problem(e){$("filters").open=true;$("files").open=true;status(e.message);}
+// A tileset may omit small polygons at city scale. Check only when the
+// whole municipality is visible and the source has finished loading.
+let coverageChecked=false;
+map.on("idle",async()=>{
+ if(coverageChecked||!vector||!sourceReady||!rows.size||!map.isSourceLoaded("sc"))return;
+ const bounds=map.getBounds();
+ if(!bounds.contains([2.0524,41.3171])||!bounds.contains([2.2283,41.4682]))return;
+ const visible=new Set(map.querySourceFeatures("sc",{sourceLayer:CONFIG.sourceLayer}).map(f=>sectionKey(f.properties)));
+ if([...rows.keys()].every(id=>visible.has(id)))return;
+ coverageChecked=true;
+ try{
+   if(location.protocol==="file:")throw Error();
+   const response=await fetch(CONFIG.geojson);
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   if(vector)geo(data,false);
+ }catch{
+   if(vector)problem(new Error("Al tileset hi falten seccions en aquesta escala. Selecciona BCN_seccions.geojson a Fitxers locals per completar el mapa."));
+ }
+});
+map.once("style.load",async()=>{
+ ready=true;
+ try{
+   for(const id of ["poi-label","airport-label","natural-point-label","natural-line-label","waterway-label"]){
+     if(map.getLayer(id))map.setLayoutProperty(id,"visibility","none");
+   }
+   if(map.getLayer("road-label-simple"))map.setLayerZoomRange("road-label-simple",15,24);
+   if(CONFIG.geometry==="tileset")layer(null);
+   else if(location.protocol!=="file:"){
+     const response=await fetch(CONFIG.geojson);
+     if(response.ok)geo(await response.json(),false);
+     else layer(null);
+   }
+   if(location.protocol==="file:"){problem(new Error("Obre el visor amb Live Server o selecciona els fitxers locals de seccions i dades."));return;}
+   const response=await fetch(CONFIG.dades);
+   if(!response.ok)throw Error("Posa dades_bcn.csv al costat de l’HTML o selecciona’l a Fitxers locals.");
+   loadCSV(await response.text());
+ }catch(err){problem(err);}
+});
+for(const id of ["geoFile","dataFile"])$(id).onchange=async e=>{try{if(!ready)throw Error("Espera que el mapa acabi de carregar.");if(!e.target.files.length)return;
+ const t=await e.target.files[0].text();if(id==="geoFile")geo(JSON.parse(t));else loadCSV(t);
+}catch(err){problem(err);}};
+</script></html>
